@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tienda El Lorito - Sistema de ventas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Tienda El Lorito</h1>
+        <p>Sistema de ventas - Coronel Brandsen</p>
+    </header>
+
+    <main>
+        <!-- PRODUCTOS -->
+        <section>
+            <h2>Registro de productos</h2>
+            <form id="formProducto">
+                <label>Nombre del producto
+                    <input type="text" id="pNombre" placeholder="Ej: Sueter rayas azul">
+                </label>
+                <label>Categoría
+                    <select id="pCategoria">
+                        <option value="">Elegir...</option>
+                        <option>Chaleco</option>
+                        <option>Sueter</option>
+                        <option>Bufandas</option>
+                        <option>Medias</option>
+                        <option>Guantes</option>
+                        <option>Polainas</option>
+                    </select>
+                </label>
+                <label>Precio unitario ($)
+                    <input type="number" id="pPrecio" placeholder="0">
+                </label>
+                <label>Stock disponible
+                    <input type="number" id="pStock" placeholder="0">
+                </label>
+                <button type="submit">Registrar producto</button>
+            </form>
+            <p class="msg" id="msgProducto"></p>
+        </section>
+
+        <section>
+            <h2>Productos disponibles</h2>
+            <table>
+                <thead>
+                    <tr><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Stock</th><th></th></tr>
+                </thead>
+                <tbody id="tablaProductos"></tbody>
+            </table>
+        </section>
+
+        <!-- CARRITO -->
+        <section class="ancha">
+            <h2>Carrito de compras</h2>
+            <table>
+                <thead>
+                    <tr><th>Producto</th><th class="num">Precio</th><th>Cantidad</th><th class="num">Importe</th><th></th></tr>
+                </thead>
+                <tbody id="tablaCarrito"></tbody>
+            </table>
+            <div class="totales">
+                <div class="final"><span>Total parcial</span><span id="totalVivo">$0,00</span></div>
+            </div>
+        </section>
+
+        <!-- VENTA -->
+        <section>
+            <h2>Datos de la venta</h2>
+            <form id="formVenta">
+                <label>Nombre del cliente
+                    <input type="text" id="vNombre" placeholder="Nombre y apellido">
+                </label>
+                <label>Email
+                    <input type="text" id="vEmail" placeholder="cliente@mail.com">
+                </label>
+                <label>Teléfono
+                    <input type="text" id="vTelefono" placeholder="Ej: 2223 123456">
+                </label>
+                <label>Forma de pago
+                    <select id="vPago">
+                        <option value="">Elegir...</option>
+                        <option value="efectivo">Efectivo (contado)</option>
+                        <option value="debito">Tarjeta de débito</option>
+                        <option value="credito">Tarjeta de crédito</option>
+                        <option value="transferencia">Transferencia</option>
+                    </select>
+                </label>
+                <label class="check"><input type="checkbox" id="vFrecuente"> Cliente frecuente</label>
+                <button type="submit">Finalizar venta</button>
+            </form>
+            <p class="msg" id="msgVenta"></p>
+        </section>
+
+        <section>
+            <h2>Cálculo de la vent a</h2>
+            <div class="totales" id="resumen"></div>
+            <p class="vacio">Descuentos: 10% pago al contado, 15% compras mayores a $50.000 y 5% cliente frecuente (máximo 20%).</p>
+        </section>
+
+        <!--TICKET -->
+        <section class="ancha" id="seccionTicket" hidden>
+            <h2>Ticket de venta</h2>
+            <div id="ticket"></div>
+            <div class="acciones">
+                <button type="button" onclick="window.print()">Imprimir ticket</button>
+                <button type="button" class="sec" onclick="nuevaVenta()">Nueva venta</button>
+            </div>
+        </section>
+
+        <!-- HISTORIAL -->
+        <section class="ancha">
+            <h2>Historial de ventas</h2>
+            <table>
+                <thead>
+                    <tr><th>N°</th><th>Fecha y hora</th><th>Cliente</th><th>Pago</th><th class="num">Total</th></tr>
+                </thead>
+                <tbody id="tablaHistorial"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
