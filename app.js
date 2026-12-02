@@ -9,7 +9,10 @@ let productos = [
     { id: 3, nombre: "Guantes tejidos", precio: 6000, stock: 20, categoria: "Guantes" },
     { id: 4, nombre: "Chaleco beige", precio: 18000, stock: 8, categoria: "Chaleco" }
 ];
-let carrito = [], historial = [], proximoId = 5, numeroVenta = 1;
+let carrito = [];
+let historial = [];
+let proximoId = 5;
+let numeroVenta = 1;
 
 // AUXILIARES
 const $ = id => document.getElementById(id);
@@ -19,9 +22,15 @@ const avisar = (el, texto, ok) => { el.className = ok ? "msg ok" : "msg"; el.tex
 
 // CÁLCULO
 function calcularVenta() {
-    const subtotal = carrito.reduce((s, i) => s + buscar(i.id).precio * i.cantidad, 0);
+    let subtotal = 0;
+    for (let i = 0; i < carrito.length; i++) {
+        subtotal += buscar(carrito[i].id).precio * carrito[i].cantidad;
+    }
     let porcentaje = 0;
-    if ($("vPago").value === "efectivo") porcentaje += DESC_CONTADO;
+    switch ($("vPago").value) {
+        case "efectivo": porcentaje += DESC_CONTADO; break;
+        default: break;
+    }
     if (subtotal > MONTO_MINIMO) porcentaje += DESC_MONTO;
     if ($("vFrecuente").checked) porcentaje += DESC_FRECUENTE;
     porcentaje = Math.min(porcentaje, DESC_MAXIMO);
@@ -33,20 +42,24 @@ function calcularVenta() {
 
 // MOSTRAR EN PANTALLA
 function mostrarProductos() {
-    $("tablaProductos").innerHTML = productos.map(p =>
-        `<tr><td>${p.nombre}</td><td>${p.categoria}</td><td class='num'>${dinero(p.precio)}</td>
-        <td class='num'>${p.stock}</td><td><button onclick='agregarAlCarrito(${p.id})'>Agregar</button></td></tr>`
-    ).join("");
+    let html = "";
+    productos.forEach(p => {
+        html += `<tr><td>${p.nombre}</td><td>${p.categoria}</td><td class='num'>${dinero(p.precio)}</td>
+        <td class='num'>${p.stock}</td><td><button onclick='agregarAlCarrito(${p.id})'>Agregar</button></td></tr>`;
+    });
+    $("tablaProductos").innerHTML = html;
 }
 
 function mostrarCarrito() {
-    $("tablaCarrito").innerHTML = carrito.map(i => {
+    let html = "";
+    carrito.forEach(i => {
         const p = buscar(i.id);
-        return `<tr><td>${p.nombre}</td><td class='num'>${dinero(p.precio)}</td>
+        html += `<tr><td>${p.nombre}</td><td class='num'>${dinero(p.precio)}</td>
         <td><input type='number' value='${i.cantidad}' onchange='cambiarCantidad(${p.id}, this.value)'></td>
         <td class='num'>${dinero(p.precio * i.cantidad)}</td>
         <td><button class='peligro' onclick='quitarDelCarrito(${p.id})'>Quitar</button></td></tr>`;
-    }).join("") || "<tr><td colspan='5' class='vacio'>El carrito está vacío.</td></tr>";
+    });
+    $("tablaCarrito").innerHTML = html || "<tr><td colspan='5' class='vacio'>El carrito está vacío.</td></tr>";
     mostrarTotales();
 }
 
@@ -61,9 +74,11 @@ function mostrarTotales() {
 }
 
 function mostrarHistorial() {
-    $("tablaHistorial").innerHTML = historial.map(v =>
-        `<tr><td>${v.numero}</td><td>${v.fecha}</td><td>${v.cliente}</td><td>${v.pago}</td><td class='num'>${dinero(v.total)}</td></tr>`
-    ).join("") || "<tr><td colspan='5' class='vacio'>Todavía no hay ventas.</td></tr>";
+    let html = "";
+    historial.forEach(v => {
+        html += `<tr><td>${v.numero}</td><td>${v.fecha}</td><td>${v.cliente}</td><td>${v.pago}</td><td class='num'>${dinero(v.total)}</td></tr>`;
+    });
+    $("tablaHistorial").innerHTML = html || "<tr><td colspan='5' class='vacio'>Todavía no hay ventas.</td></tr>";
 }
 
 // CARRITO
@@ -76,7 +91,9 @@ function agregarAlCarrito(id) {
 }
 
 function cambiarCantidad(id, valor) {
-    carrito.find(i => i.id === id).cantidad = Math.min(Math.max(parseInt(valor) || 1, 1), buscar(id).stock);
+    let cantidad = parseInt(valor) || 1;
+    cantidad = Math.min(Math.max(cantidad, 1), buscar(id).stock);
+    carrito.find(i => i.id === id).cantidad = cantidad;
     mostrarCarrito();
 }
 
@@ -117,11 +134,12 @@ $("formVenta").addEventListener("submit", function (e) {
         cliente: nombre, pago: pago.options[pago.selectedIndex].text, total: c.total
     };
 
-    const detalle = carrito.map(i => {
+    let detalle = "";
+    carrito.forEach(i => {
         const p = buscar(i.id);
         p.stock -= i.cantidad;
-        return `<div>${p.nombre}</div><div class='fila'><span>${i.cantidad} x ${dinero(p.precio)}</span><span>${dinero(p.precio * i.cantidad)}</span></div>`;
-    }).join("");
+        detalle += `<div>${p.nombre}</div><div class='fila'><span>${i.cantidad} x ${dinero(p.precio)}</span><span>${dinero(p.precio * i.cantidad)}</span></div>`;
+    });
 
     $("ticket").innerHTML =
         `<h3>TIENDA EL LORITO</h3><div class='centro'>Coronel Brandsen</div><hr>
@@ -157,5 +175,3 @@ $("vFrecuente").addEventListener("change", mostrarTotales);
 mostrarProductos();
 mostrarCarrito();
 mostrarHistorial();
-
-// Viento en popa, vamos bien.
